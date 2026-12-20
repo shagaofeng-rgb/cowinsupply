@@ -1,4 +1,4 @@
-import { getCmsItems } from "@/lib/cmsStore";
+import { getPublicCatalog } from "@/lib/cmsStore";
 import { BLOG_PAGE_SIZE, renderBlogListHtml, searchBlog } from "@/lib/blogRendering";
 import { htmlResponse, notFoundResponse } from "@/lib/interiorRendering";
 
@@ -13,7 +13,7 @@ export async function GET(request) {
     return Response.redirect(url, 301);
   }
   const query = (url.searchParams.get("q") || "").trim().slice(0, 120);
-  const posts = searchBlog(await getCmsItems("blog"), query);
+  const posts = searchBlog((await getPublicCatalog(request, ["blog"])).blog, query);
   const start = (page - 1) * BLOG_PAGE_SIZE;
   if (page > 1 && start >= posts.length) return notFoundResponse();
   return htmlResponse(renderBlogListHtml({ posts: posts.slice(start, start + BLOG_PAGE_SIZE), query, page, total: posts.length }), {
