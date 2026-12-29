@@ -1,5 +1,5 @@
 import { publicHtmlResponse } from "@/lib/staticHtml";
-import { getCmsCollections, getSeoGoneUrls } from "@/lib/cmsStore";
+import { getPublicCatalog } from "@/lib/cmsStore";
 import { isCanonicalProductRecord } from "@/lib/catalogTaxonomy";
 import { notFoundResponse } from "@/lib/interiorRendering";
 import { renderNewsDetailHtml } from "@/lib/newsRendering";
@@ -14,8 +14,8 @@ export async function GET(request, { params }) {
   const cleanSlug = rawSlug.replace(/\.html$/i, "");
   const redirectTarget = LEGACY_NEWS_REDIRECTS.get(cleanSlug);
   if (redirectTarget) return Response.redirect(new URL(redirectTarget, request.url), 301);
-  if ((await getSeoGoneUrls()).includes(`/news/${cleanSlug}`)) return new Response("Gone", { status: 410 });
-  const { product: products, news } = await getCmsCollections(["product", "news"]);
+  const { product: products, news, gone } = await getPublicCatalog(request, ["product", "news"]);
+  if (gone.includes(`/news/${cleanSlug}`)) return new Response("Gone", { status: 410 });
   const article = news.find((item) => item.slug === cleanSlug);
   if (article) {
     const canonicalSlug = canonicalNewsBySlug(news).get(cleanSlug);

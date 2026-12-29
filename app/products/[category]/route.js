@@ -1,4 +1,4 @@
-import { getCmsItems } from "@/lib/cmsStore";
+import { getPublicCatalog } from "@/lib/cmsStore";
 import { getTaxonomyItem, isCanonicalProductRecord, LEGACY_CATEGORY_REDIRECTS } from "@/lib/catalogTaxonomy";
 import { htmlResponse, notFoundResponse } from "@/lib/interiorRendering";
 import { renderProductCategoryHtml } from "@/lib/productRendering";
@@ -11,7 +11,7 @@ export async function GET(request, { params }) {
   if (legacyTarget) return Response.redirect(new URL(legacyTarget, request.url), 301);
   const config = getTaxonomyItem(category);
   if (!config) return notFoundResponse();
-  const products = (await getCmsItems("product")).filter(isCanonicalProductRecord);
+  const products = (await getPublicCatalog(request, ["product"])).product.filter(isCanonicalProductRecord);
   const selected = products.filter((item) => item.categorySlug === category || getTaxonomyItem(item.categorySlug)?.parent === category);
   return htmlResponse(renderProductCategoryHtml({ config, products: selected }));
 }
